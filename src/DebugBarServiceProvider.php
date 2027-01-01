@@ -92,7 +92,7 @@ class DebugBarServiceProvider extends AbstractSignatureServiceProvider implement
     }
 
     /**
-     * The debugbar.enabled setting decides. When it is not set, the debugbar follows app.debug.
+     * The debugbar.enabled setting decides. Applications without config/debugbar.php follow app.debug.
      */
     protected function isEnabled(): bool
     {

@@ -42,14 +42,7 @@ class DebugBarServiceProvider extends AbstractSignatureServiceProvider implement
      */
     public function boot()
     {
-        // If enabled is null, set from the app.debug value
-//        $enabled = $this->app['config']->get('debugbar.enabled');
-
-//        if (is_null($enabled)) {
-        $enabled = $this->checkAppDebug();
-//        }
-
-        if (!$enabled) {
+        if (!$this->isEnabled()) {
             return;
         }
 
@@ -99,33 +92,22 @@ class DebugBarServiceProvider extends AbstractSignatureServiceProvider implement
     }
 
     /**
-     * Check the App Debug status
+     * The debugbar.enabled setting decides. When it is not set, the debugbar follows app.debug.
      */
-    protected function checkAppDebug()
+    protected function isEnabled(): bool
     {
-        $config = $this->getConfigValue();
-        if ($config === true || $config == 'true') {
-            return true;
-        }
-        if ($config === 1 || $config == '1') {
-            return true;
-        }
+        $enabled = $this->getConfigValue('debugbar.enabled') ?? $this->getConfigValue('app.debug');
 
-        return false;
+        return in_array($enabled, [true, 1, '1', 'true'], true);
     }
 
     /**
-     * @return bool
+     * @return mixed
      */
-    protected function getConfigValue()
+    protected function getConfigValue(string $key)
     {
-        if (!$this->getContainer()->get('config')->has('app.debug')) {
-            return false;
-        }
-
-        return $this->getContainer()->get('config')->get('app.debug');
+        return $this->getContainer()->get('config')->get($key);
     }
-
 
     /**
      * Register the Debugbar Middleware

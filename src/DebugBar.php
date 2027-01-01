@@ -4,7 +4,6 @@ namespace Nip\DebugBar;
 
 use DebugBar\DebugBar as DebugBarGeneric;
 use Nip\Http\Request;
-use Nip\Http\Response\JsonResponse;
 use Nip\Http\Response\Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -45,19 +44,22 @@ abstract class DebugBar extends DebugBarGeneric
     }
 
     /**
-     * Modify the response and inject the debugbar (or data in headers)
+     * Modify the response and inject the debugbar
+     *
+     * Only pages get the debugbar. Plain PSR-7 responses, such as the redirects of bytic/controllers, and JSON
+     * responses are returned as they are.
      *
      * @param  Request|ServerRequestInterface $request
      * @param  Response|ResponseInterface $response
-     * @return Response
+     * @return Response|ResponseInterface
      */
     public function modifyResponse(ServerRequestInterface $request, ResponseInterface $response)
     {
-        if (!$this->isEnabled() || $response instanceof JsonResponse) {
-            return $response;
+        if ($this->isEnabled() && $response instanceof Response) {
+            $this->injectDebugBar($response);
         }
 
-        return $this->injectDebugBar($response);
+        return $response;
     }
 
     /**
@@ -77,7 +79,7 @@ abstract class DebugBar extends DebugBarGeneric
      * Injects the web debug toolbar
      * @param Response $response
      */
-    public function injectDebugBar(ResponseInterface $response)
+    public function injectDebugBar(Response $response)
     {
         $content = $response->getContent();
 
